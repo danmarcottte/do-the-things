@@ -1,0 +1,64 @@
+{
+ "id": "/do-the-things/",
+ "name": "Do the Things",
+ "short_name": "Do the Things",
+ "description": "Pool practice with a rating, for 8-ball and 9-ball. Every drill has a play button that shows the shot.",
+ "lang": "en-CA",
+ "categories": [
+  "sports"
+ ],
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "theme_color": "#0B0C0E",
+ "background_color": "#1B5CA6",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-cut.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shots/1.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Today’s session and your streak"
+  },
+  {
+   "src": "shots/2.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "A drill, with the shot played on the table"
+  },
+  {
+   "src": "shots/3.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Scoring a drill, one tap a try"
+  },
+  {
+   "src": "shots/4.jpg",
+   "sizes": "1080x2340",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Your rating over time"
+  }
+ ]
+}
