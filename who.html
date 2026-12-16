@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B0C0E">
+<meta name="color-scheme" content="dark">
+<title>Who’s been on · Do the Things</title>
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- Do the Things: who has opened the app. Opens only with its private link (#k=...).
+     Copied into the public page by tools/build_site.mjs; the database is described in tools/who/schema.sql. -->
+<style>
+  :root { --ground: #0B0C0E; --card: #141619; --card2: #1A1D21; --line: rgba(255,255,255,0.08); --ink: #F4F0E8; --ink2: #B9B4AA; --ink3: #858179;
+          --cloth: #2774C8; --cloth2: #1B5CA6; --sky: #7DB4F0; --good: #5FC28B; --gold: #E2B54B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); }
+  body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased;
+         padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  main { max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  header img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+  .kicker { margin: 0; color: var(--sky); font-size: 12.5px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+  h1 { margin: 1px 0 0; font-size: 27px; line-height: 1.1; font-weight: 800; letter-spacing: -0.015em; }
+  .grow { flex: 1; min-width: 0; }
+  button { font: inherit; font-weight: 650; color: var(--ground); background: var(--ink); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+  button:active { transform: scale(0.97); }
+  .state { color: var(--ink2); margin: 0 0 18px; min-height: 1.45em; }
+  .state.bad { color: var(--gold); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .tile { background: linear-gradient(160deg, #2A7AD0 0%, var(--cloth2) 55%, #123F78 100%); border-radius: 16px; padding: 14px 14px 12px; }
+  .tile b { display: block; font-size: 30px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tile span { display: block; margin-top: 6px; font-size: 12.5px; color: rgba(244,240,232,0.82); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 6px; margin-bottom: 16px; }
+  h2 { margin: 0 0 8px; font-size: 17px; font-weight: 750; }
+  .person { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+  .person:first-of-type { border-top: 0; }
+  .ball { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px;
+          background: radial-gradient(circle, #F8F4EC 0 41%, var(--cloth) 43%); color: var(--ground); }
+  .ball.none { background: var(--card2); color: var(--ink3); }
+  .name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .name.none { color: var(--ink2); font-weight: 600; }
+  .meta { color: var(--ink2); font-size: 13px; margin-top: 1px; }
+  .chip { display: inline-block; font-size: 11.5px; font-weight: 650; padding: 1px 8px; border-radius: 999px; background: rgba(125,180,240,0.14); color: var(--sky); margin-left: 6px; vertical-align: 2px; }
+  .chip.app { background: rgba(95,194,139,0.14); color: var(--good); }
+  .right { text-align: right; }
+  .right b { display: block; font-weight: 650; font-size: 14px; }
+  .right span { color: var(--ink3); font-size: 12.5px; }
+  .day { margin: 12px 0 4px; color: var(--ink3); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .day:first-of-type { margin-top: 2px; }
+  .visit { display: grid; grid-template-columns: 86px 1fr auto; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .visit .t { color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .visit .w { color: var(--ink3); }
+  .empty { color: var(--ink2); padding: 6px 0 12px; }
+  .foot { color: var(--ink3); font-size: 12.5px; text-align: center; margin: 22px 0 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 24px; }
+    .visit { grid-template-columns: 70px 1fr; }
+    .visit .w { grid-column: 2; margin-top: -6px; font-size: 12.5px; }
+    .person { grid-template-columns: 38px minmax(0, 1fr); row-gap: 2px; }
+    .person .ball { grid-row: span 2; }
+    .right { grid-column: 2; text-align: left; display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 5px; }
+    .right b, .right span { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-180.png" alt="">
+    <div class="grow"><p class="kicker">Do the Things</p><h1>Who’s been on</h1></div>
+    <button id="again" type="button">Refresh</button>
+  </header>
+  <p id="state" class="state">Looking…</p>
+  <section id="tiles" class="tiles" hidden>
+    <div class="tile"><b id="n-people">0</b><span>people so far</span></div>
+    <div class="tile"><b id="n-today">0</b><span>opened it today</span></div>
+    <div class="tile"><b id="n-week">0</b><span>in the last 7 days</span></div>
+    <div class="tile"><b id="n-visits">0</b><span>visits this week</span></div>
+  </section>
+  <section id="people" class="card" hidden><h2>Everyone, latest first</h2><div id="people-list"></div></section>
+  <section id="visits" class="card" hidden><h2>Every visit</h2><div id="visit-list"></div></section>
+  <p class="foot">Only the name people gave, their kind of phone and when they opened the app come here. Scores stay on each phone.<br>This is a private link: keep it to yourself.</p>
+</main>
+<script>
+  // The same address and public key are in app/src/seen.ts. The key can only add an opening, or read this list with an owner's key.
+  const AT = 'https://llabdlsndgztdxoyiwoz.supabase.co/rest/v1/rpc/who_has_been_on';
+  const PUBLIC = 'sb_publishable_y0DPlb2cAk4Oy8nLfDBwIg_ASAk4CDy';
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const clock = new Intl.DateTimeFormat('en-CA', { hour: 'numeric', minute: '2-digit' });
+  const dayName = new Intl.DateTimeFormat('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+  const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+  // the key comes with the link (after #, so it never goes to GitHub); this browser remembers it, so the page also opens without it
+  let key = new URLSearchParams(location.hash.slice(1)).get('k');
+  try { if (key) localStorage.setItem('things-who-key', key); else key = localStorage.getItem('things-who-key'); } catch { /* private browsing */ }
+
+  function dayOf(t, now) {
+    const gap = Math.round((startOf(now) - startOf(t)) / 86400000);
+    return gap === 0 ? 'Today' : gap === 1 ? 'Yesterday' : dayName.format(t);
+  }
+  function when(iso, now) {
+    const t = new Date(iso), min = (now - t) / 60000;
+    if (min < 1) return 'just now';
+    if (min < 60) return Math.floor(min) + ' min ago';
+    const d = dayOf(t, now);
+    return (d === 'Today' ? 'today' : d === 'Yesterday' ? 'yesterday' : d) + ' ' + clock.format(t);
+  }
+  const how = (p) => (p.phone || 'Unknown') + ' ' + (p.installed ? 'app' : 'browser');
+  const who = (p) => p.name ? esc(p.name) : p.stage === 'looking around' ? 'Looking around, no name yet' : 'Has not signed up';
+
+  function say(text, bad) { const s = $('state'); s.textContent = text; s.classList.toggle('bad', !!bad); }
+  function render(d) {
+    const now = new Date(d.now), today = startOf(now), week = now.getTime() - 7 * 86400000;
+    const people = d.people || [], visits = d.visits || [];
+    $('n-people').textContent = people.length;
+    $('n-today').textContent = people.filter((p) => new Date(p.last_seen).getTime() >= today).length;
+    $('n-week').textContent = people.filter((p) => new Date(p.last_seen).getTime() >= week).length;
+    $('n-visits').textContent = visits.filter((v) => new Date(v.at).getTime() >= week).length;
+    $('people-list').innerHTML = people.length ? people.map((p) =>
+      '<div class="person"><div class="ball' + (p.name ? '' : ' none') + '">' + (p.name ? esc((Array.from(p.name.trim())[0] || '?').toUpperCase()) : '?') + '</div>' +
+      '<div class="grow"><div class="name' + (p.name ? '' : ' none') + '">' + who(p) + '<span class="chip' + (p.installed ? ' app' : '') + '">' + esc(how(p)) + '</span></div>' +
+      '<div class="meta">' + [p.region, p.opens === 1 ? '1 visit' : p.opens + ' visits', 'first ' + esc(dayOf(new Date(p.first_seen), now).replace('Today', 'today').replace('Yesterday', 'yesterday'))].filter(Boolean).map(esc).join(' · ') + '</div></div>' +
+      '<div class="right"><b>' + esc(when(p.last_seen, now)) + '</b><span>Last opened</span></div></div>').join('')
+      : '<p class="empty">Nobody yet. People show up here the first time they open the app.</p>';
+    let last = '';
+    $('visit-list').innerHTML = visits.length ? visits.map((v) => {
+      const t = new Date(v.at), d = dayOf(t, now), head = d !== last ? '<p class="day">' + esc(d) + '</p>' : '';
+      last = d;
+      return head + '<div class="visit"><span class="t">' + esc(clock.format(t)) + '</span><span>' + who(v) + '</span><span class="w">' + esc(how(v)) + '</span></div>';
+    }).join('') : '<p class="empty">No visits yet.</p>';
+    ['tiles', 'people', 'visits'].forEach((id) => { $(id).hidden = false; });
+    say('Updated ' + clock.format(new Date()) + ' · A visit counts again after 30 minutes away');
+  }
+  async function load() {
+    if (!key) { say('This page opens with its private link only.', true); return; }
+    say('Looking…');
+    try {
+      const r = await fetch(AT, { method: 'POST', cache: 'no-store', credentials: 'omit', headers: { apikey: PUBLIC, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_key: key }) });
+      if (!r.ok) throw new Error('status ' + r.status);
+      const d = await r.json();
+      if (!d) { say('This link is not right, or it has been replaced.', true); return; }
+      render(d);
+    } catch {
+      say('The list can’t be reached right now. If nobody has opened the app for a week, the free database pauses itself: ask Claude to wake it.', true);
+    }
+  }
+  $('again').addEventListener('click', load);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);
+  load();
+</script>
+</body>
+</html>
